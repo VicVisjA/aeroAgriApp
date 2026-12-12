@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroSuelo — Calculadora Agronómica Frutiger Aero</title>
+  <style>
+    :root {
+      --sky-top: #1c8ef8;
+      --sky-mid: #53c7f0;
+      --sky-bot: #d5f6ff;
+      --grass-top: #74d14c;
+      --grass-bot: #2e8b3c;
+      --glass-bg: rgba(255, 255, 255, 0.72);
+      --glass-bg-strong: rgba(255, 255, 255, 0.86);
+      --glass-border: rgba(255, 255, 255, 0.92);
+      --glass-shadow: 0 12px 32px rgba(10, 62, 118, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --text-main: #0b2545;
+      --text-muted: #2c527a;
+      --accent-blue: #0078d7;
+      --accent-cyan: #00b4d8;
+      --accent-green: #2e9e44;
+      --accent-amber: #d97706;
+      --accent-red: #c81e1e;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --font-aero: "Segoe UI", "Trebuchet MS", "Lucida Grande", system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-aero);
+      color: var(--text-main);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0) 28%),
+        radial-gradient(circle at 82% 18%, rgba(168, 255, 234, 0.55) 0%, rgba(168, 255, 234, 0) 34%),
+        linear-gradient(175deg, #167ee6 0%, #3fbdf2 32%, #a6edff 66%, #cff7c7 84%, #6ac952 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      padding: 18px 14px 40px;
+      position: relative;
+    }
+
+    /* Ambient Frutiger Aero Floating Bubbles & Light Rays */
+    .aero-bg-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .aero-ray {
+      position: absolute;
+      top: -20%;
+      left: 10%;
+      width: 45vw;
+      height: 140vh;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 75%);
+      transform: rotate(-18deg);
+      filter: blur(18px);
+    }
+
+    .aero-bubble {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.35) 35%, rgba(145, 230, 255, 0.16) 72%, rgba(255, 255, 255, 0.55) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      box-shadow: inset 0 -6px 14px rgba(0, 140, 220, 0.18), 0 8px 20px rgba(0, 80, 160, 0.1);
+      animation: floatBubble 16s ease-in-out infinite;
+    }
+
+    .b1 { width: 110px; height: 110px; top: 8%; left: 4%; animation-delay: 0s; }
+    .b2 { width: 64px; height: 64px; top: 22%; right: 7%; animation-delay: -4s; }
+    .b3 { width: 140px; height: 140px; bottom: 10%; left: 8%; animation-delay: -8s; }
+    .b4 { width: 84px; height: 84px; bottom: 16%; right: 12%; animation-delay: -11s; }
+    .b5 { width: 46px; height: 46px; top: 55%; left: 48%; animation-delay: -6s; }
+
+    @keyframes floatBubble {
+      0%, 100% { transform: translateY(0px) translateX(0px) scale(1); }
+      50% { transform: translateY(-18px) translateX(8px) scale(1.03); }
+    }
+
+    /* Main Aero Window Shell */
+    .aero-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1220px;
+      margin: 0 auto;
+      background: rgba(235, 248, 255, 0.52);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      border-radius: 22px;
+      box-shadow: 0 22px 54px rgba(8, 52, 102, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      overflow: hidden;
+    }
+
+    /* Top Aero Title Bar */
+    .aero-titlebar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 22px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(206, 239, 255, 0.78) 49%, rgba(164, 221, 252, 0.82) 51%, rgba(212, 245, 255, 0.88) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 2px 10px rgba(14, 78, 138, 0.12);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .aero-orb {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #ffffff 0%, #98f5ff 22%, #18a9f5 58%, #0a63b8 100%);
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 4px 12px rgba(0, 104, 184, 0.35), inset 0 -4px 8px rgba(0, 56, 120, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #082d57;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .brand-text p {
+      font-size: 0.8rem;
+      color: #205282;
+      font-weight: 500;
+    }
+
+    .titlebar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Glossy Frutiger Aero Buttons */
+    .aero-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(16, 98, 175, 0.45);
+      font-family: var(--font-aero);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #09325e;
+      cursor: pointer;
+      background: linear-gradient(180deg, #ffffff 0%, #e4f5ff 48%, #bce5ff 52%, #e6f7ff 100%);
+      box-shadow: 0 3px 8px rgba(11, 74, 134, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .aero-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(11, 74, 134, 0.24), inset 0 1px 0 #ffffff;
+      filter: brightness(1.03);
+    }
+
+    .aero-btn:active {
+      transform: translateY(0px);
+    }
+
+    .aero-btn-green {
+      color: #ffffff;
+      border-color: #1f7a32;
+      text-shadow: 0 1px 1px rgba(0, 45, 10, 0.45);
+      background: linear-gradient(180deg, #8be866 0%, #58c636 48%, #2e9e22 52%, #49be35 100%);
+      box-shadow: 0 4px 12px rgba(34, 128, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .aero-btn-blue {
+      color: #ffffff;
+      border-color: #0b5ea8;
+      text-shadow: 0 1px 1px rgba(0, 35, 80, 0.45);
+      background: linear-gradient(180deg, #6ed4ff 0%, #2aa3f0 48%, #0e76cf 52%, #2396eb 100%);
+      box-shadow: 0 4px 12px rgba(12, 104, 190, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    /* Top Control Strip: Crop Dropdown & Dates */
+    .control-ribbon {
+      margin: 16px 20px 0;
+      padding: 16px 18px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-shadow);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #134070;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .unit-tag {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #19649e;
+      background: rgba(190, 236, 255, 0.7);
+      border: 1px solid rgba(110, 198, 245, 0.6);
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .aero-input,
+    .aero-select {
+      width: 100%;
+      padding: 9px 12px;
+      font-family: var(--font-aero);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #08284a;
+      background: linear-gradient(180deg, #f3fbff 0%, #ffffff 100%);
+      border: 1.5px solid #8bc8ee;
+      border-radius: 10px;
+      box-shadow: inset 0 2px 4px rgba(10, 70, 130, 0.08);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .aero-input:focus,
+    .aero-select:focus {
+      border-color: #0b84e3;
+      box-shadow: 0 0 0 3px rgba(34, 168, 255, 0.25), inset 0 2px 4px rgba(10, 70, 130, 0.06);
+    }
+
+    /* Navigation Tabs */
+    .aero-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 20px 0;
+    }
+
+    .aero-tab {
+      padding: 9px 16px;
+      border-radius: 12px 12px 0 0;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-bottom: none;
+      background: rgba(255, 255, 255, 0.45);
+      font-family: var(--font-aero);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1a4b7c;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .aero-tab:hover {
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .aero-tab.active {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(235, 248, 255, 0.9) 100%);
+      color: #07305c;
+      box-shadow: 0 -2px 10px rgba(10, 70, 130, 0.1);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      margin: 0 20px 20px;
+      padding: 18px;
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 0 var(--radius-lg) var(--radius-lg) var(--radius-lg);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+      .aero-tabs {
+        border-radius: 12px;
+      }
+      .workspace {
+        border-radius: var(--radius-lg);
+      }
+    }
+
+    /* Glass Cards */
+    .glass-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: 0 8px 22px rgba(10, 62, 118, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      margin-bottom: 16px;
+    }
+
+    .glass-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(110, 185, 235, 0.45);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #093360;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+    }
+
+    /* Badges & Status Pills */
+    .aero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .badge-green {
+      background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 100%);
+      color: #14532d;
+      border-color: #4ade80;
+    }
+
+    .badge-blue {
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      color: #0c4a6e;
+      border-color: #38bdf8;
+    }
+
+    .badge-amber {
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      color: #78350f;
+      border-color: #f59e0b;
+    }
+
+    .badge-red {
+      background: linear-gradient(180deg, #fee2e2 0%, #fecaca 100%);
+      color: #7f1d1d;
+      border-color: #f87171;
+    }
+
+    /* KPI Result Tiles */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-tile {
+      position: relative;
+      padding: 13px 14px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(224, 245, 255, 0.85) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 6px 16px rgba(10, 66, 122, 0.12), inset 0 1px 0 #ffffff;
+      overflow: hidden;
+    }
+
+    .kpi-tile::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #24b0ff, #54d64c);
+    }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #295985;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #07294d;
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      margin-top: 4px;
+      font-size: 0.76rem;
+      color: #2c527a;
+      font-weight: 500;
+    }
+
+    /* pH Scale Bar */
+    .ph-meter-wrap {
+      margin-top: 10px;
+    }
+
+    .ph-bar {
+      position: relative;
+      height: 16px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg,
+        #dc2626 0%,
+        #f97316 20%,
+        #facc15 35%,
+        #4ade80 48%,
+        #22c55e 54%,
+        #38bdf8 70%,
+        #3b82f6 85%,
+        #6366f1 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.18);
+    }
+
+    .ph-ideal-band {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      border: 2px dashed #064e3b;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 6px;
+      pointer-events: none;
+    }
+
+    .ph-pointer {
+      position: absolute;
+      top: -5px;
+      width: 12px;
+      height: 24px;
+      margin-left: -6px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 2.5px solid #082d57;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: left 0.25s ease;
+    }
+
+    .ph-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #295985;
+      margin-top: 4px;
+    }
+
+    /* Tables */
+    .aero-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(130, 198, 240, 0.55);
+      background: rgba(255, 255, 255, 0.75);
+    }
+
+    table.aero-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .aero-table th {
+      text-align: left;
+      padding: 9px 11px;
+      background: linear-gradient(180deg, #e7f6ff 0%, #cceaff 100%);
+      color: #093562;
+      font-weight: 700;
+      border-bottom: 1px solid rgba(110, 185, 235, 0.6);
+    }
+
+    .aero-table td {
+      padding: 8px 11px;
+      border-bottom: 1px solid rgba(175, 220, 248, 0.45);
+      color: #0b2545;
+    }
+
+    .aero-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Alert / Recommendation Box */
+    .aero-alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      margin-top: 10px;
+      border: 1px solid transparent;
+    }
+
+    .alert-info {
+      background: rgba(224, 244, 255, 0.85);
+      border-color: rgba(88, 184, 245, 0.65);
+      color: #0b3c6e;
+    }
+
+    .alert-warn {
+      background: rgba(254, 243, 199, 0.88);
+      border-color: rgba(245, 158, 11, 0.65);
+      color: #78350f;
+    }
+
+    .alert-ok {
+      background: rgba(220, 252, 231, 0.88);
+      border-color: rgba(74, 222, 128, 0.65);
+      color: #14532d;
+    }
+
+    /* SVG Containers */
+    .svg-box {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 6px 0;
+    }
+
+    .svg-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Toast Notification */
+    .aero-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 999;
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(215, 244, 255, 0.94) 100%);
+      border: 1.5px solid #4fb8f5;
+      color: #08305a;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(8, 52, 102, 0.28);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .aero-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: #164473;
+      padding: 0 20px 16px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="aero-bg-layer" aria-hidden="true">
+    <div class="aero-ray"></div>
+    <div class="aero-bubble b1"></div>
+    <div class="aero-bubble b2"></div>
+    <div class="aero-bubble b3"></div>
+    <div class="aero-bubble b4"></div>
+    <div class="aero-bubble b5"></div>
+  </div>
+
+  <div class="aero-shell">
+    <!-- Top Aero Title Bar -->
+    <header class="aero-titlebar">
+      <div class="brand-group">
+        <div class="aero-orb" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3C8.5 7.2 6 10.5 6 14a6 6 0 0 0 12 0c0-3.5-2.5-6.8-6-11z" fill="#ffffff" fill-opacity="0.92"/>
+            <path d="M9.5 14.5c.8 1.4 2.4 2.2 4.2 2" stroke="#1890d8" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>AeroSuelo · Calculadora Agronómica</h1>
+          <p>Textura USDA, pH, Capacidad de Intercambio Catiónico, Capa Arable y Plan de Fertilización</p>
+        </div>
+      </div>
+      <div class="titlebar-actions">
+        <button type="button" class="aero-btn aero-btn-green" id="btnLoadMaiz">
+          <span>Cargar Caso Maíz (Sapecho)</span>
+        </button>
+        <button type="button" class="aero-btn" id="btnReset">
+          <span>Limpiar Campos</span>
+        </button>
+        <button type="button" class="aero-btn aero-btn-blue" id="btnCopySummary">
+          <span>Copiar Reporte</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Control Ribbon: Crop Dropdown + Dates + Target Yield -->
+    <section class="control-ribbon" aria-label="Configuración de cultivo y fechas">
+      <div class="field-group">
+        <label for="cropSelect">
+          <span>Tipo de Cultivo</span>
+          <span class="unit-tag">Precargado</span>
+        </label>
+        <select id="cropSelect" class="aero-select">
+          <option value="maiz" selected>Maíz (Zea mays L.) — Caso Sapecho</option>
+          <option value="arroz">Arroz (Oryza sativa)</option>
+          <option value="papa">Papa (Solanum tuberosum)</option>
+          <option value="trigo">Trigo (Triticum aestivum)</option>
+          <option value="soya">Soya (Glycine max)</option>
+          <option value="custom">Cultivo Personalizado...</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="samplingDate">
+          <span>Fecha de Muestreo / Análisis</span>
+          <span class="unit-tag">Vigencia</span>
+        </label>
+        <input type="date" id="samplingDate" class="aero-input" value="2020-11-27" />
+      </div>
+
+      <div class="field-group">
+        <label for="sowingDate">
+          <span>Fecha Prevista de Siembra</span>
+          <span class="unit-tag">Calendario</span>
+        </label>
+        <input type="date" id="sowingDate" class="aero-input" value="2027-10-15" />
+      </div>
+
+      <div class="field-group">
+        <label for="harvestDate">
+          <span>Fecha Estimada de Cosecha</span>
+          <span class="unit-tag" id="cycleDaysBadge">130 días</span>
+        </label>
+        <input type="date" id="harvestDate" class="aero-input" value="2028-02-22" />
+      </div>
+
+      <div class="field-group">
+        <label for="targetYield">
+          <span>Meta de Rendimiento</span>
+          <span class="unit-tag">t/ha</span>
+        </label>
+        <input type="number" id="targetYield" class="aero-input" step="0.1" min="0.1" value="3.0" />
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="aero-tabs" role="tablist" aria-label="Secciones de cálculo">
+      <button type="button" class="aero-tab active" role="tab" aria-selected="true" data-tab="tab-core">
+        1. Propiedades del Suelo (Textura, pH, CIC, PCA)
+      </button>
+      <button type="button" class="aero-tab" role="tab" aria-selected="false" data-tab="tab-balance">
+        2. Balance Nutricional y Dosis
+      </button>
+      <button type="button" class="aero-tab" role="tab" aria-selected="false" data-tab="tab-calendar">
+        3. Cronograma Fenológico por Fechas
+      </button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- TAB 1: Core Soil Properties -->
+      <section id="tab-core" class="tab-panel active">
+        <div class="two-col">
+          <!-- Left Column: Inputs -->
+          <div>
+            <!-- Custom Crop Card (shown only when custom is selected) -->
+            <div class="glass-card" id="customCropCard" style="display:none;">
+              <div class="card-header">
+                <div class="card-title">Parámetros del Cultivo Personalizado</div>
+                <span class="aero-badge badge-blue">Editable</span>
+              </div>
+              <div class="form-grid">
+                <div class="field-group">
+                  <label for="customName">Nombre del cultivo</label>
+                  <input type="text" id="customName" class="aero-input" value="Quinua" />
+                </div>
+                <div class="field-group">
+                  <label for="customPhMin">pH ideal mín.</label>
+                  <input type="number" id="customPhMin" class="aero-input" step="0.1" min="3" max="10" value="6.0" />
+                </div>
+                <div class="field-group">
+                  <label for="customPhMax">pH ideal máx.</label>
+                  <input type="number" id="customPhMax" class="aero-input" step="0.1" min="3" max="10" value="7.5" />
+                </div>
+                <div class="field-group">
+                  <label for="customReqN">Req. N (kg/t)</label>
+                  <input type="number" id="customReqN" class="aero-input" step="0.5" min="0" value="25" />
+                </div>
+                <div class="field-group">
+                  <label for="customReqP">Req. P₂O₅ (kg/t)</label>
+                  <input type="number" id="customReqP" class="aero-input" step="0.5" min="0" value="10" />
+                </div>
+                <div class="field-group">
+                  <label for="customReqK">Req. K₂O (kg/t)</label>
+                  <input type="number" id="customReqK" class="aero-input" step="0.5" min="0" value="30" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Texture & PCA Inputs -->
+            <div class="glass-card">
+              <div class="card-header">
+                <div class="card-title">Textura del Suelo (Bouyoucos / USDA)</div>
+                <span class="aero-badge badge-blue" id="textureSumBadge">Suma: 100%</span>
+              </div>
+              <div class="form-grid">
+                <div class="field-group">
+                  <label for="sandInput">Arena <span class="unit-tag">%</span></label>
+                  <input type="number" id="sandInput" class="aero-input" min="0" max="100" step="0.5" value="26" />
+                </div>
+                <div class="field-group">
+                  <label for="siltInput">Limo <span class="unit-tag">%</span></label>
+                  <input type="number" id="siltInput" class="aero-input" min="0" max="100" step="0.5" value="45" />
+                </div>
+                <div class="field-group">
+                  <label for="clayInput">Arcilla <span class="unit-tag">%</span></label>
+                  <input type="number" id="clayInput" class="aero-input" min="0" max="100" step="0.5" value="29" />
+                </div>
+              </div>
+              <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <button type="button" class="aero-btn" id="btnNormalizeTexture">Ajustar al 100%</button>
+                <span style="font-size:0.76rem; color:#295985;">Los porcentajes de arena, limo y arcilla deben sumar 100 %.</span>
+              </div>
+            </div>
+
+            <!-- Peso de la Capa Arable (PCA) -->
+            <div class="glass-card">
+              <div class="card-header">
+                <div class="card-title">Peso de la Capa Arable (PCA)</div>
+                <span class="aero-badge badge-green">10 000 m² × prof × Da</span>
+              </div>
+              <div class="form-grid">
+                <div class="field-group">
+                  <label for="depthInput">Profundidad <span class="unit-tag">cm</span></label>
+                  <input type="number" id="depthInput" class="aero-input" min="1" max="100" step="1" value="20" />
+                </div>
+                <div class="field-group">
+                  <label for="bulkDensityInput">Densidad aparente <span class="unit-tag">t/m³</span></label>
+                  <input type="number" id="bulkDensityInput" class="aero-input" min="0.5" max="2.5" step="0.01" value="1.30" />
+                </div>
+              </div>
+            </div>
+
+            <!-- pH & CIC -->
+            <div class="glass-card">
+              <div class="card-header">
+                <div class="card-title">Reacción del Suelo (pH) y CIC</div>
+                <span class="aero-badge badge-blue">1 meq/100g = 1 cmol(+)/kg</span>
+              </div>
+              <div class="form-grid">
+                <div class="field-group">
+                  <label for="phInput">pH en H₂O <span class="unit-tag">0–14</span></label>
+                  <input type="number" id="phInput" class="aero-input" min="0" max="14" step="0.01" value="7.51" />
+                </div>
+                <div class="field-group">
+                  <label for="cicInput">CIC total <span class="unit-tag">meq/100g</span></label>
+                  <input type="number" id="cicInput" class="aero-input" min="0.1" max="150" step="0.01" value="20.95" />
+                </div>
+                <div class="field-group">
+                  <label for="kMeqInput">K intercambiable <span class="unit-tag">meq/100g</span></label>
+                  <input type="number" id="kMeqInput" class="aero-input" min="0" max="50" step="0.01" value="1.09" />
+                </div>
+              </div>
+              <div class="form-grid" style="margin-top:10px;">
+                <div class="field-group">
+                  <label for="caMeqInput">Ca²⁺ (opcional) <span class="unit-tag">meq/100g</span></label>
+                  <input type="number" id="caMeqInput" class="aero-input" min="0" max="100" step="0.01" placeholder="Sin dato" />
+                </div>
+                <div class="field-group">
+                  <label for="mgMeqInput">Mg²⁺ (opcional) <span class="unit-tag">meq/100g</span></label>
+                  <input type="number" id="mgMeqInput" class="aero-input" min="0" max="50" step="0.01" placeholder="Sin dato" />
+                </div>
+                <div class="field-group">
+                  <label for="naMeqInput">Na⁺ (opcional) <span class="unit-tag">meq/100g</span></label>
+                  <input type="number" id="naMeqInput" class="aero-input" min="0" max="50" step="0.01" placeholder="Sin dato" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Results & Visuals -->
+          <div>
+            <div class="kpi-grid">
+              <div class="kpi-tile">
+                <div class="kpi-label">Clase Textural (USDA)</div>
+                <div class="kpi-value" id="resTextureClass">Franco arcilloso</div>
+                <div class="kpi-sub" id="resTextureCropFit">Ideal para Maíz (Franca a Franco arcillosa)</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-label">Peso Capa Arable (PCA)</div>
+                <div class="kpi-value" id="resPcaTons">2 600 t/ha</div>
+                <div class="kpi-sub" id="resPcaKg">2 600 000 kg suelo/ha</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-label">pH del Suelo</div>
+                <div class="kpi-value" id="resPhVal">7,51</div>
+                <div class="kpi-sub" id="resPhClass">Ligeramente alcalino</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-label">CIC y Saturación K</div>
+                <div class="kpi-value" id="resCicVal">20,95 meq/100g</div>
+                <div class="kpi-sub" id="resCicClass">Muy alta · Sat. K: 5,2%</div>
+              </div>
+            </div>
+
+            <!-- USDA Triangle SVG -->
+            <div class="glass-card">
+              <div class="card-header">
+                <div class="card-title">Triángulo Textural USDA Interactivo</div>
+                <span class="aero-badge badge-green" id="triCoordBadge">26% Ar · 45% Li · 29% Arc</span>
+              </div>
+              <div class="svg-box" id="textureTriangleBox"></div>
+            </div>
+
+            <!-- pH Meter & Diagnostic -->
+            <div class="glass-card">
+              <div class="card-header">
+                <div class="card-title">Escala de pH y Diagnóstico para el Cultivo</div>
+                <span class="aero-badge badge-amber" id="phCropBadge">Fuera de rango ideal</span>
+              </div>
+              <div class="ph-meter-wrap">
+                <div class="ph-bar" id="phBar">
+                  <div class="ph-ideal-band" id="phIdealBand"></div>
+                  <div class="ph-pointer" id="phPointer"></div>
+                </div>
+                <div class="ph-ticks">
+                  <span>3.5</span><span>5.0</span><span>6.5</span><span>7.0</span><span>8.5</span><span>10.0</span>
+                </div>
+              </div>
+              <div id="soilDiagnosticsBox"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Nutrient Balance & Fertilizer Dose -->
+      <section id="tab-balance" class="tab-panel">
+        <div class="two-col">
+          <div>
+            <div class="glass-card">
+              <div class="card-header">
+                <div class="card-title">Análisis Químico y Coeficientes del Ciclo</div>
+                <span class="aero-badge badge-blue">Fórmulas UMSA</span>
+              </div>
+              <div class="form-grid">
+                <div class="field-group">
+                  <label for="nTotalInput">Nitrógeno total <span class="unit-tag">%</span></label>
+                  <input type="number" id="nTotalInput" class="aero-input" min="0" max="5" step="0.01" value="0.33" />
+                </div>
+                <div class="field-group">
+                  <label for="moInput">Materia orgánica <span class="unit-tag">%</span></label>
+                  <input type="number" id="moInput" class="aero-input" min="0" max="30" step="0.01" value="3.66" />
+                </div>
+                <div class="field-group">
+                  <label for="pPpmInput">Fósforo disponible <span class="unit-tag">ppm</span></label>
+                  <input type="number" id="pPpmInput" class="aero-input" min="0" max="200" step="0.01" value="8.41" />
+                </div>
+                <div class="field-group">
+                  <label for="minRateInput">Mineralización N <span class="unit-tag">%</span></label>
+                  <input type="number" id="minRateInput" class="aero-input" min="0.5" max="15" step="0.5" value="3.0" />
+                </div>
+                <div class="field-group">
+                  <label for="aprovNInput">Aprovechamiento N <span class="unit-tag">%</span></label>
+                  <input type="number" id="aprovNInput" class="aero-input" min="5" max="100" step="1" value="40" />
+                </div>
+                <div class="field-group">
+                  <label for="aprovPInput">Aprovechamiento P <span class="unit-tag">%</span></label>
+                  <input type="number" id="aprovPInput" class="aero-input" min="5" max="100" step="1" value="20" />
+                </div>
+                <div class="field-group">
+                  <label for="aprovKInput">Aprovechamiento K <span class="unit-tag">%</span></label>
+                  <input type="number" id="aprovKInput" class="aero-input" min="5" max="100" step="1" value="40" />
+                </div>
+                <div class="field-group">
+                  <label for="effNInput">Eficiencia fert. N <span class="unit-tag">%</span></label>
+                  <input type="number" id="effNInput" class="aero-input" min="10" max="100" step="1" value="60" />
+                </div>
+                <div class="field-group">
+                  <label for="effPInput">Eficiencia fert. P <span class="unit-tag">%</span></label>
+                  <input type="number" id="effPInput" class="aero-input" min="10" max="100" step="1" value="25" />
+                </div>
+                <div class="field-group">
+                  <label for="effKInput">Eficiencia fert. K <span class="unit-tag">%</span></label>
+                  <input type="number" id="effKInput" class="aero-input" min="10" max="100" step="1" value="60" />
+                </div>
+              </div>
+              <div class="aero-alert alert-info">
+                <div>
+                  <strong>Precisión por fecha:</strong> El cálculo de N mineralizable usa exactamente los días entre tu <strong>fecha de siembra</strong> y <strong>cosecha</strong> (<span id="cycleFormulaDays">130</span> / 365 días).
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header">
+                <div class="card-title">Conversiones de Unidades del Suelo</div>
+                <span class="aero-badge badge-green" id="convPcaTag">PCA: 2 600 t/ha</span>
+              </div>
+              <div class="aero-table-wrap">
+                <table class="aero-table">
+                  <thead>
+                    <tr>
+                      <th>Parámetro</th>
+                      <th>Resultado en Suelo</th>
+                      <th>Equivalencia / Relación</th>
+                    </tr>
+                  </thead>
+                  <tbody id="conversionsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="glass-card">
+              <div class="card-header">
+                <div class="card-title">Balance de Nutrientes (kg/ha)</div>
+                <span class="aero-badge badge-blue" id="balanceCropTag">Maíz · 3,0 t/ha</span>
+              </div>
+              <div class="svg-box" id="balanceChartBox"></div>
+              <div class="aero-table-wrap" style="margin-top:10px;">
+                <table class="aero-table">
+                  <thead>
+                    <tr>
+                      <th>Concepto (kg/ha)</th>
+                      <th>N</th>
+                      <th>P₂O₅</th>
+                      <th>K₂O</th>
+                    </tr>
+                  </thead>
+                  <tbody id="balanceTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="glass-card">
+              <div class="card-header">
+                <div class="card-title">Programa Comercial Sugerido (DAP + Urea + KCl)</div>
+                <span class="aero-badge badge-green">Por hectárea</span>
+              </div>
+              <div class="kpi-grid" style="margin-bottom:8px;">
+                <div class="kpi-tile">
+                  <div class="kpi-label">DAP (18-46-0) a la siembra</div>
+                  <div class="kpi-value" id="resDapKg">151,9 kg/ha</div>
+                  <div class="kpi-sub" id="resDapN">Aporta 27,3 kg N/ha</div>
+                </div>
+                <div class="kpi-tile">
+                  <div class="kpi-label">Urea (46-0-0) coberturas</div>
+                  <div class="kpi-value" id="resUreaKg">46,8 kg/ha</div>
+                  <div class="kpi-sub" id="resUreaSplit">2 aplicaciones de 23,4 kg/ha</div>
+                </div>
+                <div class="kpi-tile">
+                  <div class="kpi-label">KCl (0-0-60)</div>
+                  <div class="kpi-value" id="resKclKg">0 kg/ha</div>
+                  <div class="kpi-sub" id="resKclSub">Oferta del suelo suficiente</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Phenological Calendar by Dates -->
+      <section id="tab-calendar" class="tab-panel">
+        <div class="glass-card">
+          <div class="card-header">
+            <div class="card-title">Cronograma Fenológico y de Fertilización Ajustado a Fechas</div>
+            <span class="aero-badge badge-blue" id="datePrecisionBadge">Vigencia del análisis</span>
+          </div>
+          <div id="dateAlertsBox"></div>
+          <div class="aero-table-wrap" style="margin-top:12px;">
+            <table class="aero-table">
+              <thead>
+                <tr>
+                  <th>Etapa Fenológica</th>
+                  <th>Día del Ciclo</th>
+                  <th>Fecha Calculada</th>
+                  <th>Labor / Fertilización Recomendada</th>
+                  <th>Forma de Aplicación</th>
+                </tr>
+              </thead>
+              <tbody id="calendarTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <p class="footer-note">
+      AeroSuelo · Basado en metodología de Fertilidad de Suelos (UMSA) y caso de estudio Maíz en Sapecho, Alto Beni. Los cálculos se actualizan en tiempo real.
+    </p>
+  </div>
+
+  <div class="aero-toast" id="aeroToast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Preset crop profiles (Maíz grounded in PDF Informe_Plan_Fertilizacion_Maiz_Sapecho_v2.pdf)
+      const CROPS = {
+        maiz: {
+          name: "Maíz (Zea mays L.)",
+          cycleDays: 130,
+          defaultYield: 3.0,
+          phMin: 5.5,
+          phMax: 7.0,
+          idealTexture: "Franca a Franco arcillosa",
+          reqPerTon: { N: 22.0, P2O5: 9.16, K2O: 22.80 },
+          soilPreset: {
+            sand: 26, silt: 45, clay: 29,
+            depth: 20, bulkDensity: 1.30,
+            ph: 7.51, cic: 20.95, kMeq: 1.09,
+            nTotal: 0.33, mo: 3.66, pPpm: 8.41,
+            minRate: 3.0, aprovN: 40, aprovP: 20, aprovK: 40,
+            effN: 60, effP: 25, effK: 60,
+            samplingDate: "2020-11-27",
+            sowingDate: "2027-10-15"
+          },
+          stages: [
+            { stage: "Siembra (VE)", frac: 0, labor: "Fertilización de base (DAP / P total)", method: "Banda 5 cm al lado y 5 cm bajo semilla, tapada" },
+            { stage: "V6 (Crecimiento rápido)", frac: 0.23, labor: "Primera cobertura nitrogenada (50% Urea)", method: "Banda lateral incorporada, con suelo húmedo" },
+            { stage: "V10–V12 (Pre-floración)", frac: 0.385, labor: "Segunda cobertura nitrogenada (50% Urea)", method: "Banda lateral incorporada, con suelo húmedo" },
+            { stage: "Floración (VT–R1)", frac: 0.50, labor: "Vigilar agua, sanidad y análisis foliar", method: "Monitoreo de hojas jóvenes (Zn, Fe) y drenaje" },
+            { stage: "Cosecha en grano (R6)", frac: 1.00, labor: "Cosecha, pesaje de rendimiento y muestreo", method: "Evaluación de franja testigo y reposición" }
+          ]
+        },
+        arroz: {
+          name: "Arroz (Oryza sativa)",
+          cycleDays: 120,
+          defaultYield: 4.5,
+          phMin: 5.0,
+          phMax: 6.5,
+          idealTexture: "Franco arcillosa a Arcillosa",
+          reqPerTon: { N: 22.0, P2O5: 7.5, K2O: 26.0 },
+          stages: [
+            { stage: "Siembra / Trasplante", frac: 0, labor: "Fertilización de base (P y K inicial + 30% N)", method: "Incorporado antes de lámina de agua" },
+            { stage: "Macollamiento activo", frac: 0.25, labor: "Primera cobertura de N (35% Urea)", method: "Al voleo sobre suelo húmedo" },
+            { stage: "Inicio de primordio floral", frac: 0.50, labor: "Segunda cobertura de N (35% Urea)", method: "Al voleo previo a panoja" },
+            { stage: "Floración", frac: 0.70, labor: "Control hídrico y sanidad", method: "Mantener lámina o humedad constante" },
+            { stage: "Madurez y Cosecha", frac: 1.00, labor: "Drenaje previo y cosecha", method: "Cosecha al 20–22% humedad de grano" }
+          ]
+        },
+        papa: {
+          name: "Papa (Solanum tuberosum)",
+          cycleDays: 150,
+          defaultYield: 20.0,
+          phMin: 5.2,
+          phMax: 6.4,
+          idealTexture: "Franca a Franco arenosa",
+          reqPerTon: { N: 5.0, P2O5: 2.0, K2O: 8.5 },
+          stages: [
+            { stage: "Plantación", frac: 0, labor: "Fertilización de fondo (100% P, 50% N y K)", method: "En el surco sin contacto directo con tubérculo" },
+            { stage: "Emergencia / Primer aporque", frac: 0.27, labor: "Cobertura restante (50% N y K)", method: "Incorporado al momento del aporque" },
+            { stage: "Tuberización", frac: 0.45, labor: "Riego y vigilancia de tizón", method: "Humedad uniforme en camellón" },
+            { stage: "Floración plena", frac: 0.60, labor: "Monitoreo foliar", method: "Control fitosanitario" },
+            { stage: "Cosecha", frac: 1.00, labor: "Corte de follaje y cosecha", method: "Suelo seco para evitar daños mecánicos" }
+          ]
+        },
+        trigo: {
+          name: "Trigo (Triticum aestivum)",
+          cycleDays: 125,
+          defaultYield: 3.5,
+          phMin: 6.0,
+          phMax: 7.5,
+          idealTexture: "Franca a Franco arcillosa",
+          reqPerTon: { N: 28.0, P2O5: 11.0, K2O: 20.0 },
+          stages: [
+            { stage: "Siembra", frac: 0, labor: "Base (100% P + 40% N)", method: "En línea junto o bajo la semilla" },
+            { stage: "Macollamiento", frac: 0.28, labor: "Cobertura nitrogenada (60% N)", method: "Al voleo antes de lluvia o riego" },
+            { stage: "Encañado / Espigado", frac: 0.56, labor: "Control de royas y malezas", method: "Inspección foliar" },
+            { stage: "Cosecha", frac: 1.00, labor: "Cosecha de grano seco", method: "Humedad menor al 14%" }
+          ]
+        },
+        soya: {
+          name: "Soya (Glycine max)",
+          cycleDays: 115,
+          defaultYield: 3.0,
+          phMin: 6.0,
+          phMax: 7.0,
+          idealTexture: "Franca a Franco arcillosa",
+          reqPerTon: { N: 12.0, P2O5: 15.0, K2O: 35.0 },
+          stages: [
+            { stage: "Siembra + Inoculación", frac: 0, labor: "Base P y K + Bradyrhizobium en semilla", method: "Banda lateral e inoculación a la sombra" },
+            { stage: "V4–V6", frac: 0.28, labor: "Verificación de nodulación", method: "Revisar nódulos rosados en raíz" },
+            { stage: "R1–R3 (Floración y vainas)", frac: 0.52, labor: "Vigilancia hídrica y K foliar si aplica", method: "Evitar estrés hídrico" },
+            { stage: "Cosecha (R8)", frac: 1.00, labor: "Cosecha de grano", method: "Aprovechar residuo rico en N para rotación" }
+          ]
+        }
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        cropSelect: $("cropSelect"),
+        samplingDate: $("samplingDate"),
+        sowingDate: $("sowingDate"),
+        harvestDate: $("harvestDate"),
+        cycleDaysBadge: $("cycleDaysBadge"),
+        targetYield: $("targetYield"),
+        customCropCard: $("customCropCard"),
+        customName: $("customName"),
+        customPhMin: $("customPhMin"),
+        customPhMax: $("customPhMax"),
+        customReqN: $("customReqN"),
+        customReqP: $("customReqP"),
+        customReqK: $("customReqK"),
+        sandInput: $("sandInput"),
+        siltInput: $("siltInput"),
+        clayInput: $("clayInput"),
+        textureSumBadge: $("textureSumBadge"),
+        depthInput: $("depthInput"),
+        bulkDensityInput: $("bulkDensityInput"),
+        phInput: $("phInput"),
+        cicInput: $("cicInput"),
+        kMeqInput: $("kMeqInput"),
+        caMeqInput: $("caMeqInput"),
+        mgMeqInput: $("mgMeqInput"),
+        naMeqInput: $("naMeqInput"),
+        nTotalInput: $("nTotalInput"),
+        moInput: $("moInput"),
+        pPpmInput: $("pPpmInput"),
+        minRateInput: $("minRateInput"),
+        aprovNInput: $("aprovNInput"),
+        aprovPInput: $("aprovPInput"),
+        aprovKInput: $("aprovKInput"),
+        effNInput: $("effNInput"),
+        effPInput: $("effPInput"),
+        effKInput: $("effKInput")
+      };
+
+      function num(el, fallback = 0) {
+        const v = parseFloat(el.value);
+        return Number.isFinite(v) ? v : fallback;
+      }
+
+      function fmt(n, dec = 2) {
+        if (!Number.isFinite(n)) return "—";
+        return n.toLocaleString("es-BO", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+      }
+
+      function showToast(msg) {
+        const t = $("aeroToast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => t.classList.remove("show"), 2600);
+      }
+
+      // USDA Soil Texture Classification
+      function classifyTexture(sand, silt, clay) {
+        const total = sand + silt + clay;
+        if (total <= 0) return "Sin datos";
+        const sa = (sand / total) * 100;
+        const si = (silt / total) * 100;
+        const cl = (clay / total) * 100;
+
+        if (si + 1.5 * cl < 15) return "Arenoso";
+        if (si + 1.5 * cl >= 15 && si + 2 * cl < 30) return "Arenoso franco";
+        if ((cl >= 7 && cl < 20 && sa > 52 && si + 2 * cl >= 30) || (cl < 7 && si < 50 && si + 2 * cl >= 30)) return "Franco arenoso";
+        if (cl >= 7 && cl < 27 && si >= 28 && si < 50 && sa <= 52) return "Franco";
+        if ((si >= 50 && cl >= 12 && cl < 27) || (si >= 50 && si < 80 && cl < 12)) return "Franco limoso";
+        if (si >= 80 && cl < 12) return "Limoso";
+        if (cl >= 20 && cl < 35 && si < 28 && sa > 45) return "Franco arcillo-arenoso";
+        if (cl >= 27 && cl < 40 && sa > 20 && sa <= 45) return "Franco arcilloso";
+        if (cl >= 27 && cl < 40 && sa <= 20) return "Franco arcillo-limoso";
+        if (cl >= 35 && sa > 45) return "Arcillo-arenoso";
+        if (cl >= 40 && si >= 40) return "Arcillo-limoso";
+        if (cl >= 40 && sa <= 45 && si < 40) return "Arcilloso";
+        return "Franco";
+      }
+
+      function classifyPh(ph) {
+        if (ph < 4.5) return { label: "Extremadamente ácido", tone: "badge-red" };
+        if (ph <= 5.0) return { label: "Muy fuertemente ácido", tone: "badge-red" };
+        if (ph <= 5.5) return { label: "Fuertemente ácido", tone: "badge-amber" };
+        if (ph <= 6.0) return { label: "Moderadamente ácido", tone: "badge-amber" };
+        if (ph <= 6.5) return { label: "Ligeramente ácido", tone: "badge-green" };
+        if (ph <= 7.3) return { label: "Neutro", tone: "badge-green" };
+        if (ph <= 7.8) return { label: "Ligeramente alcalino", tone: "badge-amber" };
+        if (ph <= 8.4) return { label: "Moderadamente alcalino", tone: "badge-red" };
+        return { label: "Fuertemente alcalino", tone: "badge-red" };
+      }
+
+      function classifyCic(cic) {
+        if (cic < 5) return "Muy baja";
+        if (cic < 10) return "Baja";
+        if (cic < 15) return "Media";
+        if (cic <= 20) return "Alta";
+        return "Muy alta";
+      }
+
+      function addDaysISO(dateStr, days) {
+        if (!dateStr) return "";
+        const d = new Date(dateStr + "T00:00:00");
+        if (isNaN(d.getTime())) return "";
+        d.setDate(d.getDate() + Math.round(days));
+        return d.toISOString().slice(0, 10);
+      }
+
+      function formatDateES(dateStr) {
+        if (!dateStr) return "—";
+        const [y, m, d] = dateStr.split("-");
+        return `${d}/${m}/${y}`;
+      }
+
+      function diffDays(d1Str, d2Str) {
+        if (!d1Str || !d2Str) return null;
+        const d1 = new Date(d1Str + "T00:00:00");
+        const d2 = new Date(d2Str + "T00:00:00");
+        if (isNaN(d1.getTime()) || isNaN(d2.getTime())) return null;
+        return Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+      }
+
+      function getActiveCrop() {
+        const key = els.cropSelect.value;
+        if (key === "custom") {
+          const days = diffDays(els.sowingDate.value, els.harvestDate.value);
+          return {
+            name: els.customName.value.trim() || "Cultivo Personalizado",
+            cycleDays: days && days > 0 ? days : 120,
+            defaultYield: num(els.targetYield, 3.0),
+            phMin: num(els.customPhMin, 6.0),
+            phMax: num(els.customPhMax, 7.5),
+            idealTexture: "Franca",
+            reqPerTon: {
+              N: num(els.customReqN, 25),
+              P2O5: num(els.customReqP, 10),
+              K2O: num(els.customReqK, 30)
+            },
+            stages: CROPS.maiz.stages
+          };
+        }
+        return CROPS[key];
+      }
+
+      // Render USDA Soil Texture Triangle SVG
+      function renderTextureTriangle(sand, silt, clay) {
+        const total = sand + silt + clay;
+        const sa = total > 0 ? (sand / total) * 100 : 33.3;
+        const si = total > 0 ? (silt / total) * 100 : 33.3;
+        const cl = total > 0 ? (clay / total) * 100 : 33.4;
+
+        const Ax = 180, Ay = 26;
+        const Bx = 36, By = 275;
+        const Cx = 324, Cy = 275;
+
+        const ptX = (cl / 100) * Ax + (sa / 100) * Bx + (si / 100) * Cx;
+        const ptY = (cl / 100) * Ay + (sa / 100) * By + (si / 100) * Cy;
+
+        let gridLines = "";
+        for (let p = 10; p < 100; p += 10) {
+          const t = p / 100;
+          const c1x = Bx + t * (Ax - Bx), c1y = By + t * (Ay - By);
+          const c2x = Cx + t * (Ax - Cx), c2y = Cy + t * (Ay - Cy);
+          gridLines += `<line x1="${c1x.toFixed(1)}" y1="${c1y.toFixed(1)}" x2="${c2x.toFixed(1)}" y2="${c2y.toFixed(1)}" stroke="rgba(18, 95, 160, 0.16)" stroke-width="1"/>`;
+          const s1x = Cx + t * (Bx - Cx), s1y = Cy;
+          const s2x = Ax + t * (Bx - Ax), s2y = Ay + t * (By - Ay);
+          gridLines += `<line x1="${s1x.toFixed(1)}" y1="${s1y.toFixed(1)}" x2="${s2x.toFixed(1)}" y2="${s2y.toFixed(1)}" stroke="rgba(18, 95, 160, 0.16)" stroke-width="1"/>`;
+          const l1x = Bx + t * (Cx - Bx), l1y = By;
+          const l2x = Ax + t * (Cx - Ax), l2y = Ay + t * (Cy - Ay);
+          gridLines += `<line x1="${l1x.toFixed(1)}" y1="${l1y.toFixed(1)}" x2="${l2x.toFixed(1)}" y2="${l2y.toFixed(1)}" stroke="rgba(18, 95, 160, 0.16)" stroke-width="1"/>`;
+        }
+
+        const svg = `
+          <svg viewBox="0 0 360 310" width="360" height="310" role="img" aria-label="Triángulo textural USDA">
+            <defs>
+              <linearGradient id="triFill" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#e3f6ff" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#d2f8d2" stop-opacity="0.92"/>
+              </linearGradient>
+              <radialGradient id="dotGlow" cx="35%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="45%" stop-color="#18b4ff"/>
+                <stop offset="100%" stop-color="#0754a8"/>
+              </radialGradient>
+            </defs>
+            <polygon points="${Ax},${Ay} ${Bx},${By} ${Cx},${Cy}" fill="url(#triFill)" stroke="#1464a6" stroke-width="2.2"/>
+            ${gridLines}
+            <text x="180" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#174d7a" opacity="0.75">Arcilloso</text>
+            <text x="180" y="170" text-anchor="middle" font-size="9.5" font-weight="700" fill="#174d7a" opacity="0.8">Franco arcilloso</text>
+            <text x="172" y="216" text-anchor="middle" font-size="9.5" font-weight="700" fill="#174d7a" opacity="0.8">Franco</text>
+            <text x="242" y="232" text-anchor="middle" font-size="9" font-weight="700" fill="#174d7a" opacity="0.75">Franco limoso</text>
+            <text x="108" y="244" text-anchor="middle" font-size="9" font-weight="700" fill="#174d7a" opacity="0.75">Franco arenoso</text>
+            <text x="180" y="16" text-anchor="middle" font-size="11" font-weight="800" fill="#08305a">Arcilla 100%</text>
+            <text x="28" y="296" text-anchor="start" font-size="11" font-weight="800" fill="#08305a">Arena 100%</text>
+            <text x="332" y="296" text-anchor="end" font-size="11" font-weight="800" fill="#08305a">Limo 100%</text>
+            <circle cx="${ptX.toFixed(1)}" cy="${ptY.toFixed(1)}" r="11" fill="rgba(24, 180, 255, 0.25)"/>
+            <circle cx="${ptX.toFixed(1)}" cy="${ptY.toFixed(1)}" r="6.5" fill="url(#dotGlow)" stroke="#ffffff" stroke-width="2"/>
+          </svg>
+        `;
+        $("textureTriangleBox").innerHTML = svg;
+      }
+
+      // Render Nutrient Balance SVG Bar Chart
+      function renderBalanceChart(dem, sup) {
+        const items = [
+          { label: "N", d: dem.N, s: sup.N },
+          { label: "P₂O₅", d: dem.P, s: sup.P },
+          { label: "K₂O", d: dem.K, s: sup.K }
+        ];
+        const maxVal = Math.max(10, ...items.map((i) => Math.max(i.d, i.s))) * 1.15;
+        const chartH = 140;
+        const baseY = 165;
+
+        let bars = "";
+        items.forEach((it, idx) => {
+          const cx = 75 + idx * 110;
+          const hD = (it.d / maxVal) * chartH;
+          const hS = (it.s / maxVal) * chartH;
+          bars += `
+            <rect x="${cx - 28}" y="${(baseY - hD).toFixed(1)}" width="24" height="${hD.toFixed(1)}" rx="5" fill="url(#barGreen)" stroke="#1e7a34" stroke-width="1"/>
+            <text x="${cx - 16}" y="${(baseY - hD - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#14532d">${fmt(it.d, 1)}</text>
+            <rect x="${cx + 4}" y="${(baseY - hS).toFixed(1)}" width="24" height="${hS.toFixed(1)}" rx="5" fill="url(#barBlue)" stroke="#0e66b0" stroke-width="1"/>
+            <text x="${cx + 16}" y="${(baseY - hS - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#0c4a6e">${fmt(it.s, 1)}</text>
+            <text x="${cx}" y="${baseY + 18}" text-anchor="middle" font-size="12" font-weight="800" fill="#08305a">${it.label}</text>
+          `;
+        });
+
+        $("balanceChartBox").innerHTML = `
+          <svg viewBox="0 0 380 205" width="380" height="205" role="img" aria-label="Gráfico Demanda vs Oferta del suelo">
+            <defs>
+              <linearGradient id="barGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#87e864"/>
+                <stop offset="100%" stop-color="#2ea032"/>
+              </linearGradient>
+              <linearGradient id="barBlue" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#6ed4ff"/>
+                <stop offset="100%" stop-color="#0d74cd"/>
+              </linearGradient>
+            </defs>
+            <line x1="25" y1="${baseY}" x2="355" y2="${baseY}" stroke="#7ab8e0" stroke-width="1.5"/>
+            ${bars}
+            <rect x="75" y="6" width="12" height="12" rx="3" fill="url(#barGreen)"/>
+            <text x="92" y="16" font-size="10.5" font-weight="700" fill="#08305a">Demanda del cultivo (kg/ha)</text>
+            <rect x="235" y="6" width="12" height="12" rx="3" fill="url(#barBlue)"/>
+            <text x="252" y="16" font-size="10.5" font-weight="700" fill="#08305a">Oferta del suelo (kg/ha)</text>
+          </svg>
+        `;
+      }
+
+      // Main Calculation & Re-render
+      function calculateAll() {
+        const crop = getActiveCrop();
+
+        // 1. Dates & Cycle Days
+        let cycleDays = diffDays(els.sowingDate.value, els.harvestDate.value);
+        if (!cycleDays || cycleDays <= 0) {
+          cycleDays = crop.cycleDays;
+        }
+        els.cycleDaysBadge.textContent = `${cycleDays} días`;
+        $("cycleFormulaDays").textContent = cycleDays;
+
+        // 2. Texture
+        const sand = num(els.sandInput, 0);
+        const silt = num(els.siltInput, 0);
+        const clay = num(els.clayInput, 0);
+        const texSum = sand + silt + clay;
+        const sumBadge = els.textureSumBadge;
+        sumBadge.textContent = `Suma: ${fmt(texSum, 1)}%`;
+        sumBadge.className = "aero-badge " + (Math.abs(texSum - 100) < 0.2 ? "badge-green" : "badge-amber");
+
+        const texClass = classifyTexture(sand, silt, clay);
+        $("resTextureClass").textContent = texClass;
+        $("resTextureCropFit").textContent = `Ideal ${crop.name.split(" ")[0]}: ${crop.idealTexture}`;
+        $("triCoordBadge").textContent = `${fmt(sand, 0)}% Ar · ${fmt(silt, 0)}% Li · ${fmt(clay, 0)}% Arc`;
+        renderTextureTriangle(sand, silt, clay);
+
+        // 3. Peso de la Capa Arable (PCA)
+        const depthCm = Math.max(0.1, num(els.depthInput, 20));
+        const bulkDa = Math.max(0.1, num(els.bulkDensityInput, 1.3));
+        const pcaTons = 10000 * (depthCm / 100) * bulkDa;
+        const pcaKg = pcaTons * 1000;
+        $("resPcaTons").textContent = `${fmt(pcaTons, 0)} t/ha`;
+        $("resPcaKg").textContent = `${fmt(pcaKg, 0)} kg suelo/ha`;
+        $("convPcaTag").textContent = `PCA: ${fmt(pcaTons, 0)} t/ha`;
+
+        // 4. pH
+        const ph = Math.min(14, Math.max(0, num(els.phInput, 7.0)));
+        const phInfo = classifyPh(ph);
+        $("resPhVal").textContent = fmt(ph, 2);
+        $("resPhClass").textContent = phInfo.label;
+
+        const phClamped = Math.min(10, Math.max(3.5, ph));
+        const phPct = ((phClamped - 3.5) / 6.5) * 100;
+        $("phPointer").style.left = `${phPct.toFixed(1)}%`;
+
+        const idealLeft = ((Math.max(3.5, crop.phMin) - 3.5) / 6.5) * 100;
+        const idealRight = ((Math.min(10, crop.phMax) - 3.5) / 6.5) * 100;
+        $("phIdealBand").style.left = `${idealLeft.toFixed(1)}%`;
+        $("phIdealBand").style.width = `${Math.max(2, idealRight - idealLeft).toFixed(1)}%`;
+
+        const phBadge = $("phCropBadge");
+        let phDiagHtml = "";
+        if (ph >= crop.phMin && ph <= crop.phMax) {
+          phBadge.textContent = `Óptimo (${fmt(crop.phMin, 1)}–${fmt(crop.phMax, 1)})`;
+          phBadge.className = "aero-badge badge-green";
+          phDiagHtml += `<div class="aero-alert alert-ok"><div><strong>pH adecuado:</strong> El pH ${fmt(ph, 2)} está dentro del rango ideal para ${crop.name} (${fmt(crop.phMin, 1)}–${fmt(crop.phMax, 1)}). Buena disponibilidad general de nutrientes.</div></div>`;
+        } else if (ph > crop.phMax) {
+          phBadge.textContent = `Sobre el rango (${fmt(crop.phMin, 1)}–${fmt(crop.phMax, 1)})`;
+          phBadge.className = "aero-badge badge-amber";
+          phDiagHtml += `<div class="aero-alert alert-warn"><div><strong>pH alcalino para el cultivo:</strong> A pH ${fmt(ph, 2)} el fósforo tiende a precipitar con calcio y baja la disponibilidad de Zn, Fe, Mn y B. Aplicar P en banda, enterrar la urea para evitar volatilización de amoníaco y no aplicar cal.</div></div>`;
+        } else {
+          phBadge.textContent = `Bajo el rango (${fmt(crop.phMin, 1)}–${fmt(crop.phMax, 1)})`;
+          phBadge.className = "aero-badge badge-red";
+          phDiagHtml += `<div class="aero-alert alert-warn"><div><strong>pH ácido para el cultivo:</strong> A pH ${fmt(ph, 2)} puede haber toxicidad por aluminio y baja disponibilidad de P, Ca y Mg. Evaluar encalado previo a la siembra según acidez intercambiable.</div></div>`;
+        }
+
+        // 5. CIC & Cations
+        const cic = Math.max(0.01, num(els.cicInput, 20.95));
+        const kMeq = Math.max(0, num(els.kMeqInput, 0));
+        const satK = (kMeq / cic) * 100;
+        const cicLabel = classifyCic(cic);
+
+        $("resCicVal").textContent = `${fmt(cic, 2)} meq/100g`;
+        $("resCicClass").textContent = `${cicLabel} · Sat. K: ${fmt(satK, 1)}%`;
+
+        const caMeq = parseFloat(els.caMeqInput.value);
+        const mgMeq = parseFloat(els.mgMeqInput.value);
+        const naMeq = parseFloat(els.naMeqInput.value);
+        if (Number.isFinite(caMeq) || Number.isFinite(mgMeq) || Number.isFinite(naMeq)) {
+          const sumBases = kMeq + (Number.isFinite(caMeq) ? caMeq : 0) + (Number.isFinite(mgMeq) ? mgMeq : 0) + (Number.isFinite(naMeq) ? naMeq : 0);
+          const vSat = Math.min(100, (sumBases / cic) * 100);
+          let ratioText = `Suma de bases: ${fmt(sumBases, 2)} meq/100g · Saturación de bases: ${fmt(vSat, 1)}%.`;
+          if (Number.isFinite(caMeq) && Number.isFinite(mgMeq) && mgMeq > 0) {
+            ratioText += ` Relación Ca/Mg: ${fmt(caMeq / mgMeq, 2)}.`;
+          }
+          phDiagHtml += `<div class="aero-alert alert-info"><div><strong>Balance catiónico:</strong> ${ratioText}</div></div>`;
+        } else {
+          phDiagHtml += `<div class="aero-alert alert-info"><div><strong>CIC ${cicLabel.toLowerCase()} (${fmt(cic, 2)} cmol(+)/kg):</strong> Buena retención de cationes frente al lavado. K ocupa el ${fmt(satK, 1)}% de la CIC; si no hay datos de Ca y Mg, conviene verificarlos en el próximo análisis.</div></div>`;
+        }
+        $("soilDiagnosticsBox").innerHTML = phDiagHtml;
+
+        // 6. Nutrient Conversions & Balance (PDF Tabla 7, 18, 19)
+        const nPct = Math.max(0, num(els.nTotalInput, 0));
+        const moPct = Math.max(0, num(els.moInput, 0));
+        const pPpm = Math.max(0, num(els.pPpmInput, 0));
+        const minRate = Math.max(0, num(els.minRateInput, 3)) / 100;
+        const apN = Math.max(0, num(els.aprovNInput, 40)) / 100;
+        const apP = Math.max(0, num(els.aprovPInput, 20)) / 100;
+        const apK = Math.max(0, num(els.aprovKInput, 40)) / 100;
+        const efN = Math.max(0.05, num(els.effNInput, 60) / 100);
+        const efP = Math.max(0.05, num(els.effPInput, 25) / 100);
+        const efK = Math.max(0.05, num(els.effKInput, 60) / 100);
+
+        const nPpm = nPct * 10000;
+        const nKgHa = (nPpm * pcaTons) / 1000;
+        const pKgHa = (pPpm * pcaTons) / 1000;
+        const p2o5Suelo = pKgHa * 2.29;
+        const kPpm = kMeq * 390;
+        const kKgHa = (kPpm * pcaTons) / 1000;
+        const k2oSuelo = kKgHa * 1.20;
+        const moKgHa = pcaKg * (moPct / 100);
+        const cOrgPct = moPct / 1.724;
+        const cnRatio = nPct > 0 ? cOrgPct / nPct : 0;
+
+        $("conversionsTableBody").innerHTML = `
+          <tr><td>N total</td><td>${fmt(nPpm, 0)} ppm · ${fmt(nKgHa, 0)} kg N/ha</td><td>Relación C/N: ${fmt(cnRatio, 1)}</td></tr>
+          <tr><td>P disponible</td><td>${fmt(pKgHa, 2)} kg P/ha</td><td>${fmt(p2o5Suelo, 2)} kg P₂O₅/ha</td></tr>
+          <tr><td>K intercambiable</td><td>${fmt(kPpm, 1)} ppm · ${fmt(kKgHa, 2)} kg K/ha</td><td>${fmt(k2oSuelo, 2)} kg K₂O/ha (${fmt(satK, 1)}% CIC)</td></tr>
+          <tr><td>Materia orgánica</td><td>${fmt(moKgHa, 0)} kg MO/ha</td><td>Carbono orgánico: ${fmt(cOrgPct, 2)}%</td></tr>
+        `;
+
+        // Oferta del suelo durante el ciclo
+        const nDisp = nKgHa * minRate * (cycleDays / 365);
+        const nOferta = nDisp * apN;
+        const pOferta = pKgHa * apP * 2.29;
+        const kDisp = kKgHa * 0.50;
+        const kOferta = kDisp * apK * 1.20;
+
+        const yieldMeta = Math.max(0.1, num(els.targetYield, 3.0));
+        const demN = crop.reqPerTon.N * yieldMeta;
+        const demP = crop.reqPerTon.P2O5 * yieldMeta;
+        const demK = crop.reqPerTon.K2O * yieldMeta;
+
+        const defN = Math.max(0, demN - nOferta);
+        const defP = Math.max(0, demP - pOferta);
+        const defK = Math.max(0, demK - kOferta);
+
+        const dosisN = defN / efN;
+        const dosisP = defP / efP;
+        const dosisK = defK / efK;
+
+        $("balanceCropTag").textContent = `${crop.name.split(" ")[0]} · ${fmt(yieldMeta, 1)} t/ha`;
+        $("balanceTableBody").innerHTML = `
+          <tr><td><strong>Demanda del cultivo</strong></td><td>${fmt(demN, 2)}</td><td>${fmt(demP, 2)}</td><td>${fmt(demK, 2)}</td></tr>
+          <tr><td>Oferta efectiva del suelo</td><td>${fmt(nOferta, 2)}</td><td>${fmt(pOferta, 2)}</td><td>${fmt(kOferta, 2)}</td></tr>
+          <tr><td>Déficit (dosis teórica)</td><td>${fmt(defN, 2)}</td><td>${fmt(defP, 2)}</td><td>${fmt(defK, 2)}</td></tr>
+          <tr><td><strong>Dosis real de fertilización</strong></td><td><strong>${fmt(dosisN, 2)}</strong></td><td><strong>${fmt(dosisP, 2)}</strong></td><td><strong>${fmt(dosisK, 2)}</strong></td></tr>
+        `;
+
+        renderBalanceChart(
+          { N: demN, P: demP, K: demK },
+          { N: nOferta, P: pOferta, K: kOferta }
+        );
+
+        // Commercial fertilizer program (DAP 18-46-0, Urea 46-0-0, KCl 0-0-60)
+        const dapKg = dosisP / 0.46;
+        const nFromDap = dapKg * 0.18;
+        const remN = Math.max(0, dosisN - nFromDap);
+        const ureaKg = remN / 0.46;
+        const kclKg = dosisK / 0.60;
+
+        $("resDapKg").textContent = `${fmt(dapKg, 1)} kg/ha`;
+        $("resDapN").textContent = `Aporta ${fmt(nFromDap, 2)} kg N/ha`;
+        $("resUreaKg").textContent = `${fmt(ureaKg, 1)} kg/ha`;
+        $("resUreaSplit").textContent = ureaKg > 0 ? `2 coberturas de ${fmt(ureaKg / 2, 1)} kg/ha` : "Cubierto por DAP/suelo";
+        $("resKclKg").textContent = `${fmt(kclKg, 1)} kg/ha`;
+        $("resKclSub").textContent = kclKg > 0 ? `Cubre ${fmt(dosisK, 1)} kg K₂O/ha` : "Oferta del suelo suficiente";
+
+        // 7. Date Precision & Phenological Calendar
+        const sampDays = diffDays(els.samplingDate.value, els.sowingDate.value);
+        const precisionBadge = $("datePrecisionBadge");
+        let dateAlerts = "";
+
+        if (sampDays !== null) {
+          const yearsOld = sampDays / 365.25;
+          if (yearsOld > 2) {
+            precisionBadge.textContent = `Análisis con ${fmt(yearsOld, 1)} años`;
+            precisionBadge.className = "aero-badge badge-amber";
+            dateAlerts += `<div class="aero-alert alert-warn"><div><strong>Antigüedad del análisis (${fmt(yearsOld, 1)} años):</strong> Entre el muestreo (${formatDateES(els.samplingDate.value)}) y la siembra (${formatDateES(els.sowingDate.value)}) hay más de 2 años. Se recomienda tomar un nuevo muestreo antes de la siembra para recalcular con precisión.</div></div>`;
+          } else if (yearsOld < 0) {
+            precisionBadge.textContent = "Revisar fechas";
+            precisionBadge.className = "aero-badge badge-red";
+            dateAlerts += `<div class="aero-alert alert-warn"><div><strong>Orden de fechas:</strong> La fecha de muestreo es posterior a la fecha de siembra prevista.</div></div>`;
+          } else {
+            precisionBadge.textContent = `Análisis vigente (${sampDays} días)`;
+            precisionBadge.className = "aero-badge badge-green";
+            dateAlerts += `<div class="aero-alert alert-ok"><div><strong>Análisis reciente:</strong> El muestreo tiene ${sampDays} días respecto a la siembra (${formatDateES(els.sowingDate.value)}), ideal para dosificación de precisión.</div></div>`;
+          }
+        }
+
+        if (els.sowingDate.value) {
+          const month = parseInt(els.sowingDate.value.split("-")[1], 10);
+          if (month >= 10 || month <= 3) {
+            dateAlerts += `<div class="aero-alert alert-info"><div><strong>Época de lluvias (Siembra en ${formatDateES(els.sowingDate.value)}):</strong> Mayor riesgo de lavado de nitratos y encharcamiento; fraccionar la urea y asegurar drenes limpios.</div></div>`;
+          }
+        }
+        $("dateAlertsBox").innerHTML = dateAlerts;
+
+        const sowStr = els.sowingDate.value || new Date().toISOString().slice(0, 10);
+        const rows = crop.stages.map((st) => {
+          const dayNum = Math.round(st.frac * cycleDays);
+          const dt = addDaysISO(sowStr, dayNum);
+          return `
+            <tr>
+              <td><strong>${st.stage}</strong></td>
+              <td>Día ${dayNum}</td>
+              <td><strong>${formatDateES(dt)}</strong></td>
+              <td>${st.labor}</td>
+              <td>${st.method}</td>
+            </tr>
+          `;
+        }).join("");
+        $("calendarTableBody").innerHTML = rows;
+      }
+
+      function applyCropPreset(key) {
+        const isCustom = key === "custom";
+        els.customCropCard.style.display = isCustom ? "block" : "none";
+        if (isCustom) {
+          calculateAll();
+          return;
+        }
+        const crop = CROPS[key];
+        els.targetYield.value = crop.defaultYield;
+        if (crop.soilPreset) {
+          const p = crop.soilPreset;
+          els.sandInput.value = p.sand;
+          els.siltInput.value = p.silt;
+          els.clayInput.value = p.clay;
+          els.depthInput.value = p.depth;
+          els.bulkDensityInput.value = p.bulkDensity;
+          els.phInput.value = p.ph;
+          els.cicInput.value = p.cic;
+          els.kMeqInput.value = p.kMeq;
+          els.nTotalInput.value = p.nTotal;
+          els.moInput.value = p.mo;
+          els.pPpmInput.value = p.pPpm;
+          els.minRateInput.value = p.minRate;
+          els.aprovNInput.value = p.aprovN;
+          els.aprovPInput.value = p.aprovP;
+          els.aprovKInput.value = p.aprovK;
+          els.effNInput.value = p.effN;
+          els.effPInput.value = p.effP;
+          els.effKInput.value = p.effK;
+          els.samplingDate.value = p.samplingDate;
+          els.sowingDate.value = p.sowingDate;
+        }
+        if (els.sowingDate.value) {
+          els.harvestDate.value = addDaysISO(els.sowingDate.value, crop.cycleDays);
+        }
+        calculateAll();
+      }
+
+      // Event Listeners
+      document.querySelectorAll(".aero-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".aero-tab").forEach((b) => {
+            b.classList.remove("active");
+            b.setAttribute("aria-selected", "false");
+          });
+          document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
+          $(btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      els.cropSelect.addEventListener("change", (e) => {
+        applyCropPreset(e.target.value);
+        showToast(`Cultivo seleccionado: ${getActiveCrop().name}`);
+      });
+
+      els.sowingDate.addEventListener("change", () => {
+        const crop = getActiveCrop();
+        if (els.sowingDate.value && els.cropSelect.value !== "custom") {
+          els.harvestDate.value = addDaysISO(els.sowingDate.value, crop.cycleDays);
+        }
+        calculateAll();
+      });
+
+      document.querySelectorAll(".aero-input").forEach((inp) => {
+        if (inp !== els.sowingDate) {
+          inp.addEventListener("input", calculateAll);
+        }
+      });
+
+      $("btnNormalizeTexture").addEventListener("click", () => {
+        const sa = num(els.sandInput, 0);
+        const si = num(els.siltInput, 0);
+        const cl = num(els.clayInput, 0);
+        const total = sa + si + cl;
+        if (total <= 0) {
+          els.sandInput.value = 33.3;
+          els.siltInput.value = 33.3;
+          els.clayInput.value = 33.4;
+        } else {
+          const nSa = Math.round((sa / total) * 1000) / 10;
+          const nSi = Math.round((si / total) * 1000) / 10;
+          const nCl = Math.round((100 - nSa - nSi) * 10) / 10;
+          els.sandInput.value = nSa;
+          els.siltInput.value = nSi;
+          els.clayInput.value = nCl;
+        }
+        calculateAll();
+        showToast("Textura normalizada al 100 %");
+      });
+
+      $("btnLoadMaiz").addEventListener("click", () => {
+        els.cropSelect.value = "maiz";
+        els.caMeqInput.value = "";
+        els.mgMeqInput.value = "";
+        els.naMeqInput.value = "";
+        applyCropPreset("maiz");
+        showToast("Caso precargado: Maíz (Sapecho, Alto Beni)");
+      });
+
+      $("btnReset").addEventListener("click", () => {
+        els.sandInput.value = 0;
+        els.siltInput.value = 0;
+        els.clayInput.value = 0;
+        els.depthInput.value = 20;
+        els.bulkDensityInput.value = 1.30;
+        els.phInput.value = 7.0;
+        els.cicInput.value = 10;
+        els.kMeqInput.value = 0;
+        els.caMeqInput.value = "";
+        els.mgMeqInput.value = "";
+        els.naMeqInput.value = "";
+        els.nTotalInput.value = 0;
+        els.moInput.value = 0;
+        els.pPpmInput.value = 0;
+        calculateAll();
+        showToast("Campos restablecidos");
+      });
+
+      $("btnCopySummary").addEventListener("click", () => {
+        const crop = getActiveCrop();
+        const summary = [
+          `AeroSuelo — Resumen Agronómico (${crop.name})`,
+          `Textura: ${$("resTextureClass").textContent} (${$("triCoordBadge").textContent})`,
+          `Peso Capa Arable (PCA): ${$("resPcaTons").textContent}`,
+          `pH: ${$("resPhVal").textContent} (${$("resPhClass").textContent})`,
+          `CIC: ${$("resCicVal").textContent} (${$("resCicClass").textContent})`,
+          `Siembra: ${formatDateES(els.sowingDate.value)} | Cosecha: ${formatDateES(els.harvestDate.value)} (${els.cycleDaysBadge.textContent})`,
+          `Programa sugerido: DAP ${$("resDapKg").textContent}, Urea ${$("resUreaKg").textContent}, KCl ${$("resKclKg").textContent}`
+        ].join("\n");
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(summary).then(
+            () => showToast("Reporte copiado al portapapeles"),
+            () => fallbackCopy(summary)
+          );
+        } else {
+          fallbackCopy(summary);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Reporte copiado al portapapeles");
+        } catch (e) {
+          showToast("No se pudo copiar automáticamente");
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Initial render with Maíz preloaded
+      applyCropPreset("maiz");
+    })();
+  </script>
+</body>
+</html>
